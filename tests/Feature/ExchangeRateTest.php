@@ -11,8 +11,8 @@ class ExchangeRateTest extends TestCase
     {
         Http::fake([
             'bank.gov.ua/*' => Http::response([
-                ['r030' => 840, 'txt' => 'Долар США', 'rate' => $usdRate, 'cc' => 'USD', 'exchangedate' => '02.03.2026'],
-                ['r030' => 978, 'txt' => 'Євро', 'rate' => 50.8661, 'cc' => 'EUR', 'exchangedate' => '02.03.2026'],
+                ['r030' => 840, 'txt' => 'USD', 'rate' => $usdRate, 'cc' => 'USD', 'exchangedate' => '02.03.2026'],
+                ['r030' => 978, 'txt' => 'EUR', 'rate' => 50.8661, 'cc' => 'EUR', 'exchangedate' => '02.03.2026'],
             ]),
         ]);
     }

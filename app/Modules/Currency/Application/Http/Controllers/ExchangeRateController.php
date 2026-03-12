@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Modules\Currency\Application\Facades\CurrencyExchangeFacade;
 use Modules\Currency\Application\Http\Requests\ExchangeRateRequest;
+use Modules\Currency\Domain\Enums\CurrencyCode;
 
 class ExchangeRateController extends Controller
 {
@@ -15,7 +16,9 @@ class ExchangeRateController extends Controller
 
     public function __invoke(ExchangeRateRequest $request): JsonResponse
     {
-        $rate = $this->currencyExchange->getUsdRate();
+        $currencyCode = CurrencyCode::from(strtoupper($request->route('currency')));
+
+        $rate = $this->currencyExchange->getRate($currencyCode);
 
         return response()->json([
             'data' => [

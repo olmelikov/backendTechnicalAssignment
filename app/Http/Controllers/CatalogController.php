@@ -2,41 +2,25 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\GetCatalogAction;
 use App\Http\Requests\CatalogRequest;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Http;
-use Modules\Currency\Application\Facades\CurrencyExchangeFacade;
+use Modules\Currency\Domain\Enums\CurrencyCode;
 
 class CatalogController extends Controller
 {
     public function __construct(
-        private readonly CurrencyExchangeFacade $currencyExchange,
+        private readonly GetCatalogAction $getCatalogAction,
     ) {}
 
     public function __invoke(CatalogRequest $request): JsonResponse
     {
-        $currency = $request->route('currency');
-        $response = Http::get('https://dummyjson.com/products/category/smartphones', [
-            'limit' => 5,
+        $currencyCode = CurrencyCode::from(strtoupper($request->route('currency')));
+
+        $products = $this->getCatalogAction->handle($currencyCode);
+
+        return response()->json([
+            'data' => $products,
         ]);
-
-        $products = collect($response->json('products'))->map(function (array $product) use ($currency) {
-            $price = $product['price'];
-
-            if (strtoupper($currency) === 'UAH') {
-                $converted = $this->currencyExchange->convertFromUsdToUah((int) $price);
-                $price = $converted->convertedPrice;
-            }
-
-            return [
-                'id'        => $product['id'],
-                'title'     => $product['title'],
-                'price'     => $price,
-                'rating'    => $product['rating'],
-                'thumbnail' => $product['thumbnail'],
-            ];
-        });
-
-        return response()->json(['data' => $products]);
     }
 }

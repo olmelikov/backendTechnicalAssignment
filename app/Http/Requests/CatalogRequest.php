@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Modules\Currency\Domain\Enums\CurrencyCode;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class CatalogRequest extends FormRequest
@@ -12,7 +13,7 @@ class CatalogRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'currency' => ['required', 'string', Rule::in(['uah', 'usd'])],
+            'currency' => ['required', 'string', Rule::in(CurrencyCode::catalogSupported())],
         ];
     }
 

@@ -3,10 +3,18 @@
 namespace Tests\Feature;
 
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class CatalogTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Queue::fake();
+    }
+
     private function fakeApis(float $usdRate = 43.0996): void
     {
         Http::fake([
@@ -77,8 +85,8 @@ class CatalogTest extends TestCase
         $response = $this->getJson('/api/catalog/uah');
 
         $data = $response->json('data');
-        $this->assertEquals(199 * 40.0, $data[0]['price']);
-        $this->assertEquals(299 * 40.0, $data[1]['price']);
+        $this->assertEquals(round(199.99 * 40.0, 2), $data[0]['price']);
+        $this->assertEquals(round(299.99 * 40.0, 2), $data[1]['price']);
     }
 
     public function test_catalog_endpoint_does_not_require_authentication(): void
@@ -89,13 +97,6 @@ class CatalogTest extends TestCase
 
         $response->assertStatus(200)
             ->assertJsonStructure(['data']);
-    }
-
-    public function test_catalog_eur_returns_not_found(): void
-    {
-        $response = $this->getJson('/api/catalog/EUR');
-
-        $response->assertStatus(404);
     }
 
     public function test_catalog_rejects_unsupported_currency(): void

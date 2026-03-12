@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'dummyjson' => [
+        'base_url' => env('DUMMYJSON_BASE_URL', 'https://dummyjson.com'),
+        'timeout_seconds' => env('DUMMYJSON_TIMEOUT_SECONDS', 5),
+    ],
 ];

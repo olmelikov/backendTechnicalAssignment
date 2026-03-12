@@ -2,14 +2,13 @@
 
 namespace Modules\Currency\Domain;
 
-use Modules\Currency\Infrastructure\NbuApiCurrencyRepository;
+use Modules\Currency\Domain\Contracts\ExchangeRateProviderInterface;
+use Modules\Currency\Domain\Enums\CurrencyCode;
 
 class CurrencyExchangeService
 {
-    private const string USD_CODE = 'USD';
-
     public function __construct(
-        private readonly NbuApiCurrencyRepository $repository,
+        private readonly ExchangeRateProviderInterface $provider,
     ) {}
 
     /**
@@ -17,17 +16,42 @@ class CurrencyExchangeService
      */
     public function getRates(): array
     {
-        return $this->repository->getAll();
+        return $this->provider->getAll();
     }
 
-    public function findUsdRate(): CurrencyRate
+    public function getRate(CurrencyCode $currency): CurrencyRate
     {
-        foreach ($this->repository->getAll() as $currency) {
-            if ($currency->currencyCode === self::USD_CODE) {
-                return $currency;
-            }
+        return $this->provider->getRate($currency->value);
+    }
+
+    public function convertUsdTo(CurrencyCode $target, float $usdPrice): ConvertedPrice
+    {
+        if ($target === CurrencyCode::USD) {
+            return new ConvertedPrice(
+                originalPrice: $usdPrice,
+                convertedPrice: round($usdPrice, 2),
+                fromCurrency: CurrencyCode::USD->value,
+                toCurrency: CurrencyCode::USD->value,
+                rate: 1.0,
+            );
         }
 
-        throw new \RuntimeException('USD rate not found in exchange rates');
+        $usdToUahRate = $this->getRate(CurrencyCode::USD)->rate;
+        $uahPrice = $usdPrice * $usdToUahRate;
+
+        $targetToUahRate = $target === CurrencyCode::UAH
+            ? 1.0
+            : $this->getRate($target)->rate;
+
+        $convertedPrice = $uahPrice / $targetToUahRate;
+        $effectiveRate = $usdToUahRate / $targetToUahRate;
+
+        return new ConvertedPrice(
+            originalPrice: $usdPrice,
+            convertedPrice: round($convertedPrice, 2),
+            fromCurrency: CurrencyCode::USD->value,
+            toCurrency: $target->value,
+            rate: $effectiveRate,
+        );
     }
 }
